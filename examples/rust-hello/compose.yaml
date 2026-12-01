@@ -1,0 +1,14 @@
+name: rust-hello
+
+x-contextual:
+  version: 1
+
+services:
+  hello:
+    build:
+      context: .
+    environment:
+      PORT: "8080"
+    x-contextual:
+      public: 8080
+      http_healthcheck: { path: /healthz, port: 8080 }

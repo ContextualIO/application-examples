@@ -1,0 +1,11 @@
+manifestVersion: 0
+application:
+  id: example-equipment-catalog
+  name: Equipment catalog
+
+stages:
+  dev: {}
+  qa: {}
+
+objectTypes:
+  equipment: { definition: ./types/equipment.json, data: ./data/equipment.jsonl }

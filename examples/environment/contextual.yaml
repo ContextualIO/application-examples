@@ -1,0 +1,28 @@
+manifestVersion: 0
+application:
+  id: environment-demo
+  name: Environment demo
+
+variables:
+  DEMO_TITLE: { type: string }
+  DEMO_ACCESS_KEY: { secret: true }
+
+stages:
+  dev:
+    variables:
+      DEMO_TITLE: Dev environment demo
+      DEMO_ACCESS_KEY: { fromEnv: DEMO_ACCESS_KEY }
+  qa:
+    variables:
+      DEMO_TITLE: QA environment demo
+      DEMO_ACCESS_KEY: { fromEnv: DEMO_ACCESS_KEY }
+
+workers:
+  page:
+    id: environment-demo-page
+    size: small
+    compose: ./compose.yaml
+    environment:
+      DEMO_TITLE: ${var.DEMO_TITLE}
+    secrets:
+      DEMO_ACCESS_KEY: DEMO_ACCESS_KEY

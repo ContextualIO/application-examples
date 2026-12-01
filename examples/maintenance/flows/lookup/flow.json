@@ -1,0 +1,225 @@
+{
+  "id": "example-maintenance-lookup",
+  "name": "Maintenance lookup",
+  "node_red_data": {
+    "flows": [
+      {
+        "id": "lookup",
+        "type": "tab",
+        "label": "Maintenance lookup",
+        "disabled": false,
+        "info": ""
+      },
+      {
+        "id": "object-config",
+        "type": "native-object-config",
+        "name": "Current tenant"
+      },
+      {
+        "id": "route",
+        "type": "http in",
+        "z": "lookup",
+        "name": "GET ticket",
+        "x": 120,
+        "y": 100,
+        "wires": [
+          [
+            "validate"
+          ]
+        ],
+        "url": "/tickets/:id",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": ""
+      },
+      {
+        "id": "validate",
+        "type": "function",
+        "z": "lookup",
+        "name": "Check ticket ID",
+        "x": 310,
+        "y": 100,
+        "wires": [
+          [
+            "ticket"
+          ],
+          [
+            "reply"
+          ]
+        ],
+        "func": {
+          "$file": "validate.js"
+        },
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": []
+      },
+      {
+        "id": "ticket",
+        "type": "get-native-object",
+        "z": "lookup",
+        "name": "Read ticket",
+        "x": 490,
+        "y": 100,
+        "wires": [
+          [
+            "equipment"
+          ]
+        ],
+        "nativeObjectConfig": "object-config",
+        "typeId": "TICKET_TYPE",
+        "typeIdType": "env",
+        "objectId": "ticketId",
+        "objectIdType": "msg",
+        "outputProperty": "ticket",
+        "responseProperty": "recordResponse",
+        "parallelism": "none",
+        "maxParallelism": 1
+      },
+      {
+        "id": "equipment",
+        "type": "get-native-object",
+        "z": "lookup",
+        "name": "Read equipment",
+        "x": 670,
+        "y": 100,
+        "wires": [
+          [
+            "dispatch-url"
+          ]
+        ],
+        "nativeObjectConfig": "object-config",
+        "typeId": "EQUIPMENT_TYPE",
+        "typeIdType": "env",
+        "objectId": "ticket.equipmentId",
+        "objectIdType": "msg",
+        "outputProperty": "equipment",
+        "responseProperty": "recordResponse",
+        "parallelism": "none",
+        "maxParallelism": 1
+      },
+      {
+        "id": "dispatch-url",
+        "type": "function",
+        "z": "lookup",
+        "name": "Dispatch URL",
+        "x": 850,
+        "y": 100,
+        "wires": [
+          [
+            "dispatch"
+          ]
+        ],
+        "func": {
+          "$file": "dispatch-url.js"
+        },
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": []
+      },
+      {
+        "id": "dispatch",
+        "type": "http request",
+        "z": "lookup",
+        "name": "Ask dispatch Worker",
+        "x": 1040,
+        "y": 100,
+        "wires": [
+          [
+            "respond"
+          ]
+        ],
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "persist": false,
+        "authType": "",
+        "senderr": true,
+        "headers": []
+      },
+      {
+        "id": "respond",
+        "type": "function",
+        "z": "lookup",
+        "name": "Build response",
+        "x": 1240,
+        "y": 100,
+        "wires": [
+          [
+            "reply"
+          ]
+        ],
+        "func": {
+          "$file": "respond.js"
+        },
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": []
+      },
+      {
+        "id": "catch",
+        "type": "catch",
+        "z": "lookup",
+        "name": "Lookup errors",
+        "x": 480,
+        "y": 240,
+        "wires": [
+          [
+            "failure"
+          ]
+        ],
+        "scope": [
+          "ticket",
+          "equipment",
+          "dispatch-url",
+          "dispatch",
+          "respond"
+        ],
+        "uncaught": false
+      },
+      {
+        "id": "failure",
+        "type": "function",
+        "z": "lookup",
+        "name": "Return error",
+        "x": 680,
+        "y": 240,
+        "wires": [
+          [
+            "reply"
+          ]
+        ],
+        "func": {
+          "$file": "failure.js"
+        },
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": []
+      },
+      {
+        "id": "reply",
+        "type": "http response",
+        "z": "lookup",
+        "name": "Send JSON",
+        "x": 1420,
+        "y": 160,
+        "wires": [],
+        "statusCode": "",
+        "headers": {}
+      }
+    ]
+  }
+}

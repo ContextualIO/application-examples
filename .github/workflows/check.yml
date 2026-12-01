@@ -1,0 +1,36 @@
+name: Check examples
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        include:
+          - example: shipping-quote
+            compose: compose.yaml
+          - example: rates
+            compose: compose.yaml
+          - example: maintenance
+            compose: workers/dispatch/compose.yaml
+          - example: inspection-intake
+            compose: compose.yaml
+          - example: environment
+            compose: compose.yaml
+          - example: batch-estimates
+            compose: compose.yaml
+          - example: rust-hello
+            compose: compose.yaml
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/${{ matrix.example }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - env:
+          COMPOSE_FILE: ${{ matrix.compose }}
+        run: docker compose build

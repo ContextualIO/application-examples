@@ -1,0 +1,25 @@
+manifestVersion: 0
+application:
+  id: shipping-rates
+  name: Shipping rates
+
+variables:
+  BASE_CENTS: { type: number }
+  DEPLOY_STAGE: { type: string }
+
+stages:
+  dev:
+    variables: { BASE_CENTS: 400, DEPLOY_STAGE: dev }
+  qa:
+    variables: { BASE_CENTS: 500, DEPLOY_STAGE: qa }
+
+environment:
+  DEPLOY_STAGE: "${var.DEPLOY_STAGE}"
+
+workers:
+  rates:
+    id: shipping-rates-api
+    compose: ./compose.yaml
+    size: small
+    environment:
+      BASE_CENTS: "${var.BASE_CENTS}"

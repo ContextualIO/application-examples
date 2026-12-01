@@ -1,0 +1,38 @@
+manifestVersion: 0
+application:
+  id: example-maintenance
+  name: Maintenance desk
+
+stages:
+  dev: { variables: { SHIFT: daytime } }
+  qa: { variables: { SHIFT: after-hours } }
+
+variables:
+  SHIFT: { type: string }
+
+objectTypes:
+  equipment: { definition: ./types/equipment.json, data: ./data/equipment.jsonl }
+  tickets: { definition: ./types/ticket.json, data: ./data/tickets.jsonl }
+
+flows:
+  lookup: { definition: ./flows/lookup/flow.json }
+
+agents:
+  desk:
+    definition: ./agents/desk.json
+    flow: !ref flows.lookup.id
+    environment:
+      DISPATCH_ORIGIN: !ref workers.dispatch.origin
+      TICKET_TYPE: !ref objectTypes.tickets.id
+      EQUIPMENT_TYPE: !ref objectTypes.equipment.id
+
+workers:
+  dispatch:
+    id: example-maintenance-dispatch
+    compose: ./workers/dispatch/compose.yaml
+    size: small
+    minReplicas: 1
+    maxReplicas: 1
+    targetCpu: 80
+    environment:
+      SHIFT: "${var.SHIFT}"

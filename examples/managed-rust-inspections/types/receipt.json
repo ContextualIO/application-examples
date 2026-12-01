@@ -1,0 +1,17 @@
+{
+  "id": "example-managed-inspection-receipt",
+  "name": "Example managed inspection receipt",
+  "type": "custom",
+  "objectType": "internal",
+  "display": "default",
+  "defaultListStyle": "table",
+  "schema": {
+    "type": "object",
+    "primaryKey": "id",
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,47}$" },
+      "equipment": { "type": "string", "enum": ["forklift"] }
+    },
+    "required": ["id", "equipment"]
+  }
+}

@@ -1,0 +1,29 @@
+manifestVersion: 0
+application:
+  id: rust-hello
+  name: Rust hello
+
+variables:
+  DEPLOY_STAGE: { type: string }
+  GREETING: { type: string }
+
+stages:
+  dev:
+    variables:
+      DEPLOY_STAGE: dev
+      GREETING: "Hello from development!"
+  qa:
+    variables:
+      DEPLOY_STAGE: qa
+      GREETING: "Hello from QA!"
+
+environment:
+  DEPLOY_STAGE: "${var.DEPLOY_STAGE}"
+
+workers:
+  hello:
+    id: rust-hello-api
+    compose: ./compose.yaml
+    size: small
+    environment:
+      GREETING: "${var.GREETING}"

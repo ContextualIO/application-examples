@@ -1,0 +1,54 @@
+{
+  "id": "example-handoff-status-flow",
+  "name": "Example status Flow",
+  "node_red_data": {
+    "flows": [
+      {
+        "id": "status",
+        "type": "tab",
+        "label": "Status",
+        "disabled": false,
+        "info": ""
+      },
+      {
+        "id": "route",
+        "type": "http in",
+        "z": "status",
+        "name": "GET /status",
+        "url": "/status",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 140,
+        "y": 100,
+        "wires": [["body"]]
+      },
+      {
+        "id": "body",
+        "type": "function",
+        "z": "status",
+        "name": "Set status body",
+        "func": "msg.payload = { message: \"application-managed\" };\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 100,
+        "wires": [["reply"]]
+      },
+      {
+        "id": "reply",
+        "type": "http response",
+        "z": "status",
+        "name": "Send JSON",
+        "statusCode": "200",
+        "headers": { "content-type": "application/json" },
+        "x": 560,
+        "y": 100,
+        "wires": []
+      }
+    ]
+  }
+}

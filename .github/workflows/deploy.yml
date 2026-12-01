@@ -1,0 +1,139 @@
+name: Deploy an example
+on:
+  workflow_dispatch:
+    inputs:
+      example:
+        description: Directory name under examples/
+        type: string
+        required: true
+      stage:
+        description: Nonproduction stage
+        type: choice
+        options: [dev, qa]
+        required: true
+      revision:
+        description: Full main commit SHA verified in Dev (required for QA)
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contextual-${{ github.repository_id }}-${{ inputs.example }}-${{ inputs.stage }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.select.outputs.revision }}
+    steps:
+      - name: Require main
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "Dispatch this workflow on main." >&2
+            exit 2
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select an example revision
+        id: select
+        shell: bash
+        env:
+          EXAMPLE: ${{ inputs.example }}
+          CTX_STAGE: ${{ inputs.stage }}
+          CTX_REVISION: ${{ inputs.revision }}
+        run: |
+          [[ "$EXAMPLE" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "Invalid example name."; exit 2; }
+          case "$CTX_STAGE" in
+            dev) ;;
+            qa) : "${CTX_REVISION:?QA requires the Dev-verified commit SHA}" ;;
+            *) echo "Stage must be dev or qa."; exit 2 ;;
+          esac
+          revision="${CTX_REVISION:-$GITHUB_SHA}"
+          if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]] ||
+             [[ "$(git cat-file -t "$revision" 2>/dev/null)" != commit ]] ||
+             ! git merge-base --is-ancestor "$revision" "$GITHUB_SHA"; then
+            echo "Use the full lowercase SHA of a commit in the dispatched main history."
+            exit 2
+          fi
+          case "$(git ls-tree --format='%(objectmode)' "$revision" -- "examples/$EXAMPLE/contextual.yaml")" in
+            100644|100755) ;;
+            *) echo "The selected example needs a regular contextual.yaml."; exit 2 ;;
+          esac
+          printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+          printf 'Selected %s for %s at %s.\n' "$EXAMPLE" "$CTX_STAGE" "$revision" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: validate
+    runs-on: [self-hosted, linux, x64, contextual-deploy]
+    environment: ${{ inputs.stage }}
+    timeout-minutes: 30
+    env:
+      EXAMPLE: ${{ inputs.example }}
+      CTX_STAGE: ${{ inputs.stage }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate.outputs.revision }}
+          path: source
+          persist-credentials: false
+      - name: Preview and deploy
+        shell: bash
+        working-directory: source/examples/${{ inputs.example }}
+        env:
+          CTX_CONFIG_ID: ${{ vars.CTX_CONFIG_ID }}
+          CTX_EXPECT_TENANT: ${{ vars.CTX_EXPECT_TENANT }}
+          CTX_EXPECT_SILO: ${{ vars.CTX_EXPECT_SILO }}
+          CTX_STATE_ROOT: ${{ vars.CTX_STATE_ROOT }}
+          RATES_ORIGIN: ${{ vars.RATES_ORIGIN }}
+          DOCKER_CONFIG: ${{ runner.temp }}/contextual-docker-${{ github.run_id }}-${{ github.run_attempt }}
+          CONTEXTUAL_TOKEN: ${{ secrets.CONTEXTUAL_TOKEN }}
+          DEMO_ACCESS_KEY: ${{ inputs.example == 'environment' && secrets.DEMO_ACCESS_KEY || '' }}
+        run: |
+          umask 077
+          : "${CTX_CONFIG_ID:?Set CTX_CONFIG_ID}" "${CTX_EXPECT_TENANT:?Set CTX_EXPECT_TENANT}"
+          : "${CTX_STATE_ROOT:?Set CTX_STATE_ROOT}" "${CONTEXTUAL_TOKEN:?Set CONTEXTUAL_TOKEN}"
+          if [[ -z "${CONTEXTUAL_TOKEN//[[:space:]]/}" ]]; then
+            echo "Set a nonempty CONTEXTUAL_TOKEN."
+            exit 2
+          fi
+          if [[ ! "$CTX_EXPECT_SILO" =~ ^(dev|qa)$ || ! "$CTX_EXPECT_TENANT" =~ ^[A-Za-z0-9_-]+$ ||
+                ! "$GITHUB_REPOSITORY_ID" =~ ^[0-9]+$ || "$CTX_STATE_ROOT" != /* || ! -d "$CTX_STATE_ROOT" ]]; then
+            echo "Set a nonproduction silo, a valid tenant ID, and an existing absolute state directory."
+            exit 2
+          fi
+
+          if ! help="$(ctxl app deploy --help)" || [[ "$help" != *--dry-run* || "$help" != *--yes* ]]; then
+            echo "The runner needs ctxl app deploy with --dry-run and --yes."
+            exit 2
+          fi
+          ctxl config get "$CTX_CONFIG_ID" --json | node -e '
+            const { configId, tenantId, silo } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const { CTX_CONFIG_ID, CTX_EXPECT_TENANT, CTX_EXPECT_SILO } = process.env;
+            if (configId !== CTX_CONFIG_ID || tenantId !== CTX_EXPECT_TENANT || silo !== CTX_EXPECT_SILO) {
+              throw new Error("CLI config does not match the expected deploy target");
+            }
+          '
+
+          args=(--config-id "$CTX_CONFIG_ID" --stage "$CTX_STAGE" --compose-reader subset)
+          if [[ "$EXAMPLE" == shipping-quote && -n "${RATES_ORIGIN:-}" ]]; then
+            args+=(--var "RATES_ORIGIN=$RATES_ORIGIN")
+          fi
+          workers="$(ctxl app print "${args[@]}" | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).workers.length')"
+          if (( workers > 0 )); then ctxl workers configure-docker; fi
+
+          state="$CTX_STATE_ROOT/$GITHUB_REPOSITORY_ID/$EXAMPLE/$CTX_STAGE/$CTX_EXPECT_SILO/$CTX_EXPECT_TENANT"
+          install -d -m 700 -- "$state"
+          ln -sT -- "$state" .contextual
+          trap 'unlink .contextual' EXIT
+          ctxl app deploy "${args[@]}" --dry-run
+          ctxl app deploy "${args[@]}" --yes

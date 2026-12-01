@@ -1,0 +1,47 @@
+manifestVersion: 0
+application:
+  id: managed-rust-inspections
+  name: Managed Rust inspections
+
+stages:
+  dev: {}
+  qa: {}
+
+variables:
+  RECEIPT_WORKER_ID: { default: managed-inspection-receipts }
+
+objectTypes:
+  receipts: { definition: ./types/receipt.json }
+
+workers:
+  intake:
+    id: managed-inspection-intake
+    size: small
+    minReplicas: 1
+    maxReplicas: 1
+    targetCpu: 80
+    managed:
+      name: managed-http-worker
+      version: "0.11.0"
+      options:
+        HANDLER: intake
+        CONFIG: { targetAgent: "${var.RECEIPT_WORKER_ID}" }
+      package:
+        adapter: images.contextual.io/worker/base/worker-adapter-rust@sha256:ec7dfef3906372610022ec1454d9ca4a5fb6308bba0a5670092dab35259645c0
+        manifest: ./worker.json
+        payload: ./build/worker-bin
+  receipts:
+    id: "${var.RECEIPT_WORKER_ID}"
+    size: small
+    minReplicas: 1
+    maxReplicas: 1
+    targetCpu: 80
+    managed:
+      name: managed-event-worker
+      version: "0.11.0"
+      imageFrom: intake
+      options:
+        HANDLER: receipt
+        MIN_REPLICAS: "0"
+        MAX_REPLICAS: "1"
+        LAG_THRESHOLD: "2"

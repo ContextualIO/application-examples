@@ -1,0 +1,12 @@
+{
+  "id": "example-handoff-status-agent",
+  "name": "example-handoff-status-agent",
+  "displayName": "Example status Agent",
+  "type": "flow-http",
+  "image": "5.20.6",
+  "size": "8836d51b-51f0-4417-b799-b8fb692e6a1b",
+  "scaleType": "cpu",
+  "minReplicas": 1,
+  "maxReplicas": 1,
+  "targetCpu": 80
+}

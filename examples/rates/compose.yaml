@@ -1,0 +1,14 @@
+name: shipping-rates
+
+x-contextual:
+  version: 1
+
+services:
+  rates:
+    build:
+      context: ./src
+    environment:
+      PORT: "8080"
+    x-contextual:
+      public: 8080
+      http_healthcheck: { path: /healthz, port: 8080 }

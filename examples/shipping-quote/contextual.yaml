@@ -1,0 +1,27 @@
+manifestVersion: 0
+application:
+  id: shipping-quote
+  name: Shipping quote
+
+variables:
+  RATES_ORIGIN: { default: "http://rates:8081" }
+  BASE_CENTS: { type: number }
+  DEPLOY_STAGE: { type: string }
+
+stages:
+  dev:
+    variables: { BASE_CENTS: 400, DEPLOY_STAGE: dev }
+  qa:
+    variables: { BASE_CENTS: 500, DEPLOY_STAGE: qa }
+
+environment:
+  DEPLOY_STAGE: "${var.DEPLOY_STAGE}"
+
+workers:
+  quote:
+    id: shipping-quote-api
+    compose: ./compose.yaml
+    size: small
+    environment:
+      RATES_ORIGIN: "${var.RATES_ORIGIN}"
+      BASE_CENTS: "${var.BASE_CENTS}"
