@@ -16,4 +16,6 @@ services:
       retries: 3
     x-contextual:
       public: 8080
-      http_healthcheck: { path: /healthz, port: 8080 }
+      http_healthcheck:
+        path: /healthz
+        port: 8080

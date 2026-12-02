@@ -4,18 +4,28 @@ application:
   name: Maintenance desk
 
 stages:
-  dev: { variables: { SHIFT: daytime } }
-  qa: { variables: { SHIFT: after-hours } }
+  dev:
+    variables:
+      SHIFT: daytime
+  qa:
+    variables:
+      SHIFT: after-hours
 
 variables:
-  SHIFT: { type: string }
+  SHIFT:
+    type: string
 
 objectTypes:
-  equipment: { definition: ./types/equipment.json, data: ./data/equipment.jsonl }
-  tickets: { definition: ./types/ticket.json, data: ./data/tickets.jsonl }
+  equipment:
+    definition: ./types/equipment.json
+    data: ./data/equipment.jsonl
+  tickets:
+    definition: ./types/ticket.json
+    data: ./data/tickets.jsonl
 
 flows:
-  lookup: { definition: ./flows/lookup/flow.json }
+  lookup:
+    definition: ./flows/lookup/flow.json
 
 agents:
   desk:

@@ -8,10 +8,12 @@ stages:
   qa: {}
 
 connections:
-  status: { definition: ./connections/status.json }
+  status:
+    definition: ./connections/status.json
 
 flows:
-  status: { definition: ./flows/status.json }
+  status:
+    definition: ./flows/status.json
 
 agents:
   status:

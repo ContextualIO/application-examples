@@ -11,7 +11,9 @@ services:
       PORT: "8080"
     x-contextual:
       public: 8080
-      http_healthcheck: { path: /healthz, port: 8080 }
+      http_healthcheck:
+        path: /healthz
+        port: 8080
   rates:
     build:
       context: ./services/rates

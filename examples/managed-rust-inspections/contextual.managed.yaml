@@ -8,10 +8,12 @@ stages:
   qa: {}
 
 variables:
-  RECEIPT_WORKER_ID: { default: managed-inspection-receipts }
+  RECEIPT_WORKER_ID:
+    default: managed-inspection-receipts
 
 objectTypes:
-  receipts: { definition: ./types/receipt.json }
+  receipts:
+    definition: ./types/receipt.json
 
 workers:
   intake:
@@ -25,7 +27,8 @@ workers:
       version: "0.11.0"
       options:
         HANDLER: intake
-        CONFIG: { targetAgent: "${var.RECEIPT_WORKER_ID}" }
+        CONFIG:
+          targetAgent: "${var.RECEIPT_WORKER_ID}"
       package:
         adapter: images.contextual.io/worker/base/worker-adapter-rust@sha256:ec7dfef3906372610022ec1454d9ca4a5fb6308bba0a5670092dab35259645c0
         manifest: ./worker.json

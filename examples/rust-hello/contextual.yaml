@@ -4,8 +4,10 @@ application:
   name: Rust hello
 
 variables:
-  DEPLOY_STAGE: { type: string }
-  GREETING: { type: string }
+  DEPLOY_STAGE:
+    type: string
+  GREETING:
+    type: string
 
 stages:
   dev:

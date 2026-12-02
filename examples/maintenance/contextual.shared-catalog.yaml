@@ -4,11 +4,13 @@ stages: !ref ./contextual.yaml#/stages
 variables: !ref ./contextual.yaml#/variables
 
 objectTypes:
-  equipment: { id: example-equipment }
+  equipment:
+    id: example-equipment
   tickets: !ref ./contextual.yaml#/objectTypes/tickets
 
 records:
-  equipment: { uri: "native-object:example-equipment/10000000-0000-4000-8000-000000000001" }
+  equipment:
+    uri: "native-object:example-equipment/10000000-0000-4000-8000-000000000001"
 
 flows: !ref ./contextual.yaml#/flows
 agents: !ref ./contextual.yaml#/agents

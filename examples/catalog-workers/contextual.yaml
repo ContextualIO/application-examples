@@ -5,12 +5,15 @@ application:
 
 stages:
   dev:
-    variables: { DEPLOY_STAGE: dev }
+    variables:
+      DEPLOY_STAGE: dev
   qa:
-    variables: { DEPLOY_STAGE: qa }
+    variables:
+      DEPLOY_STAGE: qa
 
 variables:
-  DEPLOY_STAGE: { type: string }
+  DEPLOY_STAGE:
+    type: string
 
 workers:
   api:

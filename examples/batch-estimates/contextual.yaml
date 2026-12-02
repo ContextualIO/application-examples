@@ -4,19 +4,28 @@ application:
   name: Batch estimates
 
 variables:
-  WORKER_RESOURCES: { type: json }
+  WORKER_RESOURCES:
+    type: json
 
 stages:
   dev:
     variables:
       WORKER_RESOURCES:
-        requests: { cpu: 250m, memory: 256Mi }
-        limits: { cpu: 500m, memory: 512Mi }
+        requests:
+          cpu: 250m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
   qa:
     variables:
       WORKER_RESOURCES:
-        requests: { cpu: 500m, memory: 512Mi }
-        limits: { cpu: "1", memory: 1Gi }
+        requests:
+          cpu: 500m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
 
 workers:
   estimates:

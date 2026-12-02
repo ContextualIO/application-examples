@@ -8,4 +8,6 @@ stages:
   qa: {}
 
 objectTypes:
-  equipment: { definition: ./types/equipment.json, data: ./data/equipment.jsonl }
+  equipment:
+    definition: ./types/equipment.json
+    data: ./data/equipment.jsonl

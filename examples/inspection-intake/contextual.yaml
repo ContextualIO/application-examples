@@ -4,13 +4,16 @@ application:
   name: Inspection intake
 
 variables:
-  INSPECTION_QUEUE: { type: string }
+  INSPECTION_QUEUE:
+    type: string
 
 stages:
   dev:
-    variables: { INSPECTION_QUEUE: inspections-dev }
+    variables:
+      INSPECTION_QUEUE: inspections-dev
   qa:
-    variables: { INSPECTION_QUEUE: inspections-qa }
+    variables:
+      INSPECTION_QUEUE: inspections-qa
 
 workers:
   intake:

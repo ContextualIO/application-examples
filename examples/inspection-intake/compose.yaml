@@ -12,7 +12,9 @@ services:
       CHECKLIST_ORIGIN: http://checklist:8081
     x-contextual:
       public: 8080
-      http_healthcheck: { path: /healthz, port: 8080 }
+      http_healthcheck:
+        path: /healthz
+        port: 8080
   checklist:
     build:
       context: ./services/checklist

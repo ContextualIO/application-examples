@@ -6,4 +6,6 @@ services:
     build: .
     x-contextual:
       public: 8080
-      http_healthcheck: { path: /health, port: 8080 }
+      http_healthcheck:
+        path: /health
+        port: 8080

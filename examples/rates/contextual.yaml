@@ -4,14 +4,20 @@ application:
   name: Shipping rates
 
 variables:
-  BASE_CENTS: { type: number }
-  DEPLOY_STAGE: { type: string }
+  BASE_CENTS:
+    type: number
+  DEPLOY_STAGE:
+    type: string
 
 stages:
   dev:
-    variables: { BASE_CENTS: 400, DEPLOY_STAGE: dev }
+    variables:
+      BASE_CENTS: 400
+      DEPLOY_STAGE: dev
   qa:
-    variables: { BASE_CENTS: 500, DEPLOY_STAGE: qa }
+    variables:
+      BASE_CENTS: 500
+      DEPLOY_STAGE: qa
 
 environment:
   DEPLOY_STAGE: "${var.DEPLOY_STAGE}"
