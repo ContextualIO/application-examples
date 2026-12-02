@@ -1,0 +1,9 @@
+x-contextual:
+  version: 1
+
+services:
+  api:
+    build: .
+    x-contextual:
+      public: 8080
+      http_healthcheck: { path: /health, port: 8080 }

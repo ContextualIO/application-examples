@@ -1,0 +1,28 @@
+manifestVersion: 0
+application:
+  id: catalog-workers
+  name: Catalog Workers
+
+stages:
+  dev:
+    variables: { DEPLOY_STAGE: dev }
+  qa:
+    variables: { DEPLOY_STAGE: qa }
+
+variables:
+  DEPLOY_STAGE: { type: string }
+
+workers:
+  api:
+    id: example-catalog-api
+    compose: ./workers/api/compose.yaml
+    size: small
+    environment:
+      DEPLOY_STAGE: "${var.DEPLOY_STAGE}"
+  importer:
+    id: example-catalog-importer
+    build: ./workers/importer
+    size: small
+    schedule: "*/5 * * * *"
+    environment:
+      CATALOG_URL: !ref workers.api.origin

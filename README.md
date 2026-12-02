@@ -30,6 +30,7 @@ Press Ctrl-C in the first terminal to stop the service.
 | --- | --- |
 | Run one HTTP Worker with no tenant setup | [Rates](examples/rates/README.md) |
 | Ship two containers in one Worker, or connect to an independently deployed API | [Shipping Quote](examples/shipping-quote/README.md) |
+| Run two Workers in one Application, with one calling the other | [Catalog Workers](examples/catalog-workers/README.md) |
 | Combine an Agent, Flow, Worker, and related records | [Maintenance Desk](examples/maintenance/README.md) |
 | Reference a separately owned Object Type and record | [Equipment Catalog](examples/equipment-catalog/README.md) and the [shared-catalog option](examples/maintenance/README.md#option-use-an-existing-equipment-catalog) |
 | Update existing Flow and Agent records without changing their IDs | [Service Handoff](examples/service-handoff/README.md) |

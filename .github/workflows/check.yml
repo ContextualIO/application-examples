@@ -21,6 +21,10 @@ jobs:
             compose: compose.yaml
           - example: batch-estimates
             compose: compose.yaml
+          - example: catalog-workers
+            compose: workers/api/compose.yaml
+          - example: catalog-workers
+            docker-context: workers/importer
           - example: rust-hello
             compose: compose.yaml
     runs-on: ubuntu-latest
@@ -31,6 +35,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - env:
+      - if: matrix.compose != null
+        env:
           COMPOSE_FILE: ${{ matrix.compose }}
         run: docker compose build
+      - if: matrix.docker-context != null
+        env:
+          BUILD_CONTEXT: ${{ matrix.docker-context }}
+        run: docker build "$BUILD_CONTEXT"
