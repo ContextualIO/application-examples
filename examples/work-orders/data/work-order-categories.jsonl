@@ -1,0 +1,4 @@
+{"id":"electrical","name":"Electrical","defaultPriority":"high"}
+{"id":"hvac","name":"HVAC","defaultPriority":"medium"}
+{"id":"mechanical","name":"Mechanical","defaultPriority":"medium"}
+{"id":"safety","name":"Safety","defaultPriority":"urgent"}

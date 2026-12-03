@@ -1,0 +1,61 @@
+manifestVersion: 0
+application:
+  id: example-work-orders
+  name: Work Orders
+
+variables:
+  siteId:
+    type: string
+    description: Existing Site ID on the target tenant (or id#version to pin a Site revision)
+  apiKey:
+    secret: true
+    description: Shared server-to-server bearer token between the Astro Site Worker and the Work Orders API Worker
+
+stages:
+  dev:
+    variables:
+      siteId:
+        fromEnv: DEV_WORK_ORDERS_SITE_ID
+      apiKey:
+        fromEnv: DEV_WORK_ORDERS_API_KEY
+  qa:
+    variables:
+      siteId:
+        fromEnv: QA_WORK_ORDERS_SITE_ID
+      apiKey:
+        fromEnv: QA_WORK_ORDERS_API_KEY
+
+objectTypes:
+  categories:
+    definition: ./types/work-order-category.json
+    data: ./data/work-order-categories.jsonl
+  workOrders:
+    definition: ./types/work-order.json
+
+workers:
+  api:
+    id: example-work-orders-api
+    compose: ./workers/api/compose.yaml
+    size: small
+    minReplicas: 1
+    maxReplicas: 1
+    environment:
+      DEPLOY_STAGE: ${stage.name}
+      WORK_ORDER_TYPE: !ref objectTypes.workOrders.id
+      CATEGORY_TYPE: !ref objectTypes.categories.id
+    secrets:
+      WORK_ORDERS_API_KEY: apiKey
+  site:
+    id: example-work-orders-site
+    template: managed-site-worker:0.2.2
+    build: ./site
+    size: small
+    minReplicas: 1
+    maxReplicas: 1
+    options:
+      SITE_ID: ${var.siteId}
+    environment:
+      DEPLOY_STAGE: ${stage.name}
+      WORK_ORDERS_API_ORIGIN: !ref workers.api.origin
+    secrets:
+      WORK_ORDERS_API_KEY: apiKey

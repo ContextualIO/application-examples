@@ -1,0 +1,33 @@
+{
+  "name": "example-service-portal-admin",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env ./node_modules/astro/bin/astro.mjs dev --host 127.0.0.1 --port 4322",
+    "build": "astro build",
+    "start": "node --env-file-if-exists=.env --import ./docker/worker-shutdown.mjs dist/server/entry.mjs",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/node": "10.1.4",
+    "@astrojs/react": "5.0.7",
+    "@contextual-io/cds-core": "0.1.4",
+    "astro": "6.4.8",
+    "picomatch": "4.0.7",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.8",
+    "@types/node": "24.19.2",
+    "@types/picomatch": "4.0.3",
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "pnpm@11.4.0"
+}

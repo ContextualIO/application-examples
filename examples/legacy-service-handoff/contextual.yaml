@@ -1,0 +1,34 @@
+manifestVersion: 0
+application:
+  id: example-service-handoff
+  name: Service handoff
+
+variables:
+  statusApiToken:
+    secret: true
+    description: Disposable bearer token for the sample status Connection and Agent
+
+stages:
+  dev:
+    variables:
+      statusApiToken:
+        fromEnv: DEV_STATUS_API_TOKEN
+  qa:
+    variables:
+      statusApiToken:
+        fromEnv: QA_STATUS_API_TOKEN
+
+connections:
+  status:
+    definition: ./connections/status.json
+
+flows:
+  status:
+    definition: ./flows/status.json
+
+agents:
+  status:
+    definition: ./agents/status.json
+    flow: !ref flows.status.id
+    environment:
+      STATUS_API_AUTH: "Bearer ${var.statusApiToken}"

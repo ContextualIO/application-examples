@@ -1,0 +1,37 @@
+{
+  "id": "example-work-order-category",
+  "name": "Work order category",
+  "description": "Application-owned categories and default priorities for maintenance work orders.",
+  "type": "custom",
+  "objectType": "internal",
+  "display": "default",
+  "defaultListStyle": "table",
+  "schema": {
+    "type": "object",
+    "primaryKey": "id",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defaultPriority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "urgent"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "defaultPriority"
+    ]
+  }
+}

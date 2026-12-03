@@ -1,0 +1,14 @@
+manifestVersion: 0
+application:
+  id: example-equipment-downtime
+  name: Equipment downtime
+
+stages:
+  dev: {}
+  qa: {}
+
+objectTypes:
+  equipment:
+    id: example-equipment
+  downtime:
+    definition: ./types/downtime.json

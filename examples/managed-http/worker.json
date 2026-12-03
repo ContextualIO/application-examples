@@ -1,0 +1,20 @@
+{
+  "workerId": "managed-greeting",
+  "version": "0.1.0",
+  "entrypoint": "index.mjs",
+  "handlers": {
+    "default": {
+      "triggers": ["http"]
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "greeting": {
+        "type": "string"
+      }
+    },
+    "required": ["greeting"]
+  }
+}

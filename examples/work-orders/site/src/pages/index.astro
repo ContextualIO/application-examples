@@ -1,0 +1,40 @@
+---
+import WorkOrderBoard from "@/components/WorkOrderBoard.tsx";
+import {
+  ApiClientError,
+  listCategories,
+  listWorkOrders,
+  type Category,
+  type WorkOrder,
+} from "@/lib/api-client.ts";
+import { verifiedUser } from "@/lib/session.ts";
+import Layout from "@/scaffold/Layout.astro";
+
+let categories: Category[] = [];
+let workOrders: WorkOrder[] = [];
+let loadError: string | undefined;
+
+try {
+  [categories, workOrders] = await Promise.all([listCategories(), listWorkOrders()]);
+} catch (error) {
+  loadError =
+    error instanceof ApiClientError
+      ? error.message
+      : "Could not load work orders from the API Worker.";
+}
+
+const siteUser = verifiedUser(Astro.locals);
+const canWrite = Boolean(siteUser);
+const actorLabel = siteUser?.name ?? siteUser?.email;
+---
+<Layout title="Work Orders">
+  <h1>Work Orders</h1>
+  <WorkOrderBoard
+    client:load
+    initialCategories={categories}
+    initialWorkOrders={workOrders}
+    initialError={loadError}
+    canWrite={canWrite}
+    actorLabel={actorLabel}
+  />
+</Layout>

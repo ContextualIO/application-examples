@@ -1,19 +1,48 @@
 manifestVersion: 0
 application:
   id: catalog-workers
-  name: Catalog Workers
+  name: Equipment Catalog
 
 stages:
   dev:
     variables:
       DEPLOY_STAGE: dev
+      apiKey:
+        fromEnv: DEV_CATALOG_API_KEY
+      CHECK_RESOURCES:
+        requests:
+          cpu: 250m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
   qa:
     variables:
       DEPLOY_STAGE: qa
+      apiKey:
+        fromEnv: QA_CATALOG_API_KEY
+      CHECK_RESOURCES:
+        requests:
+          cpu: 500m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
 
 variables:
+  apiKey:
+    secret: true
   DEPLOY_STAGE:
     type: string
+  CHECK_RESOURCES:
+    type: json
+
+objectTypes:
+  equipmentClasses:
+    definition: ./types/equipment-class.json
+    data: ./data/equipment-classes.jsonl
+  equipment:
+    definition: ./types/equipment.json
 
 workers:
   api:
@@ -22,10 +51,16 @@ workers:
     size: small
     environment:
       DEPLOY_STAGE: "${var.DEPLOY_STAGE}"
-  importer:
+      EQUIPMENT_CLASS_TYPE: !ref objectTypes.equipmentClasses.id
+      EQUIPMENT_TYPE: !ref objectTypes.equipment.id
+    secrets:
+      CATALOG_API_KEY: apiKey
+  check:
     id: example-catalog-importer
-    build: ./workers/importer
-    size: small
+    build: ./workers/check
+    resources: ${var.CHECK_RESOURCES}
     schedule: "*/5 * * * *"
     environment:
       CATALOG_URL: !ref workers.api.origin
+    secrets:
+      CATALOG_API_KEY: apiKey

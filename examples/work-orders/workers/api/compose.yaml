@@ -1,0 +1,20 @@
+name: work-orders-api
+
+x-contextual:
+  version: 1
+
+services:
+  api:
+    build: .
+    environment:
+      PORT: "8080"
+      DEPLOY_STAGE: "${DEPLOY_STAGE:-local}"
+      WORK_ORDER_TYPE: "${WORK_ORDER_TYPE:-example-work-order}"
+      CATEGORY_TYPE: "${CATEGORY_TYPE:-example-work-order-category}"
+    x-contextual:
+      public: 8080
+      http_healthcheck:
+        path: /healthz
+        port: 8080
+      features:
+        - native-object-api

@@ -9,22 +9,24 @@ jobs:
     strategy:
       matrix:
         include:
+          - example: work-orders
+            compose: workers/api/compose.yaml
+          - example: work-orders
+            docker-context: site
+          - example: service-portal
+            compose: workers/api/compose.yaml
+          - example: service-portal
+            docker-context: sites/admin
+          - example: service-portal
+            docker-context: sites/client
           - example: shipping-quote
-            compose: compose.yaml
-          - example: rates
-            compose: compose.yaml
-          - example: maintenance
-            compose: workers/dispatch/compose.yaml
-          - example: inspection-intake
-            compose: compose.yaml
-          - example: environment
-            compose: compose.yaml
-          - example: batch-estimates
             compose: compose.yaml
           - example: catalog-workers
             compose: workers/api/compose.yaml
           - example: catalog-workers
-            docker-context: workers/importer
+            docker-context: workers/check
+          - example: managed-site
+            docker-context: .
           - example: rust-hello
             compose: compose.yaml
     runs-on: ubuntu-latest
@@ -43,3 +45,34 @@ jobs:
         env:
           BUILD_CONTEXT: ${{ matrix.docker-context }}
         run: docker build "$BUILD_CONTEXT"
+
+  pnpm:
+    strategy:
+      matrix:
+        project:
+          - work-orders/site
+          - work-orders/workers/api
+          - service-portal/sites/admin
+          - service-portal/sites/client
+          - service-portal/workers/api
+          - shipping-quote/services/quote-api
+          - shipping-quote/services/rates
+          - catalog-workers/workers/api
+          - catalog-workers/workers/check
+          - managed-site
+          - managed-http
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm run --if-present build

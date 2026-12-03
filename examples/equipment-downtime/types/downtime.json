@@ -1,0 +1,54 @@
+{
+  "id": "example-equipment-downtime",
+  "name": "Equipment downtime",
+  "description": "Downtime entered by operators against equipment owned by Equipment Catalog.",
+  "type": "custom",
+  "objectType": "internal",
+  "display": "default",
+  "defaultListStyle": "table",
+  "schema": {
+    "type": "object",
+    "primaryKey": "id",
+    "properties": {
+      "id": {
+        "type": "string",
+        "generate": {
+          "type": "uuid",
+          "format": "v4"
+        }
+      },
+      "equipmentId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "startedOn": {
+        "type": "string",
+        "format": "date"
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "planned",
+          "breakdown",
+          "inspection"
+        ]
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    "required": [
+      "equipmentId",
+      "startedOn",
+      "reason"
+    ],
+    "relations": {
+      "equipment": {
+        "typeRef": "native-object:example-equipment/id",
+        "localField": "equipmentId",
+        "displayField": "name"
+      }
+    }
+  }
+}

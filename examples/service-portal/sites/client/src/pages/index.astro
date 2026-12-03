@@ -1,0 +1,28 @@
+---
+import ClientPortal from "@/components/ClientPortal.tsx";
+import { ApiClientError, listMyRequests, type ServiceRequest } from "@/lib/api-client.ts";
+import { verifiedUser } from "@/lib/session.ts";
+import Layout from "@/scaffold/Layout.astro";
+
+const user = verifiedUser(Astro.locals);
+let requests: ServiceRequest[] = [];
+let loadError: string | undefined;
+
+if (user) {
+  try {
+    requests = await listMyRequests(user.email);
+  } catch (error) {
+    loadError = error instanceof ApiClientError ? error.message : "Could not load your requests.";
+  }
+}
+---
+<Layout>
+  <h1>Service requests</h1>
+  {user ? (
+    <ClientPortal client:load initialRequests={requests} initialError={loadError} />
+  ) : (
+    <div class="notice" role="status">
+      This Site needs an Auth Profile. Attach one to the client Site record so clients can sign in and submit requests.
+    </div>
+  )}
+</Layout>

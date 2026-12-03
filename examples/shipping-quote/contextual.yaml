@@ -10,16 +10,23 @@ variables:
     type: number
   DEPLOY_STAGE:
     type: string
+  quoteApiKey:
+    secret: true
+    description: Bearer token callers send to the public quote API
 
 stages:
   dev:
     variables:
       BASE_CENTS: 400
       DEPLOY_STAGE: dev
+      quoteApiKey:
+        fromEnv: DEV_QUOTE_API_KEY
   qa:
     variables:
       BASE_CENTS: 500
       DEPLOY_STAGE: qa
+      quoteApiKey:
+        fromEnv: QA_QUOTE_API_KEY
 
 environment:
   DEPLOY_STAGE: "${var.DEPLOY_STAGE}"
@@ -32,3 +39,5 @@ workers:
     environment:
       RATES_ORIGIN: "${var.RATES_ORIGIN}"
       BASE_CENTS: "${var.BASE_CENTS}"
+    secrets:
+      QUOTE_API_KEY: quoteApiKey

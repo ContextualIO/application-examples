@@ -1,0 +1,2 @@
+{"id": "pump", "name": "Pump", "inspectionIntervalDays": 30}
+{"id": "conveyor", "name": "Conveyor", "inspectionIntervalDays": 14}

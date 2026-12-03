@@ -1,0 +1,35 @@
+---
+import AdminQueue from "@/components/AdminQueue.tsx";
+import { ApiClientError, listRequests, type ServiceRequest } from "@/lib/api-client.ts";
+import { staffUser } from "@/lib/session.ts";
+import Layout from "@/scaffold/Layout.astro";
+
+const { authConfig } = Astro.locals;
+const staff = staffUser(Astro.locals);
+let requests: ServiceRequest[] = [];
+let loadError: string | undefined;
+
+if (staff) {
+  try {
+    requests = await listRequests();
+  } catch (error) {
+    loadError = error instanceof ApiClientError ? error.message : "Could not load the request queue.";
+  }
+} else if (authConfig) {
+  Astro.response.status = 403;
+}
+---
+<Layout>
+  <h1>Request queue</h1>
+  {staff ? (
+    <AdminQueue client:load initialRequests={requests} initialError={loadError} />
+  ) : authConfig ? (
+    <div class="notice" role="status">
+      Only admins on this Site's Auth Profile can see the request queue. Ask a Site admin to change your role.
+    </div>
+  ) : (
+    <div class="notice" role="status">
+      This Site needs a staff-only Auth Profile. Attach one to the admin Site record; the queue stays hidden until then.
+    </div>
+  )}
+</Layout>

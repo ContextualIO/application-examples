@@ -1,0 +1,75 @@
+{
+  "id": "example-work-order",
+  "name": "Work order",
+  "description": "Maintenance work orders created and updated through the Work Orders API.",
+  "type": "custom",
+  "objectType": "internal",
+  "display": "default",
+  "defaultListStyle": "table",
+  "schema": {
+    "type": "object",
+    "primaryKey": "id",
+    "properties": {
+      "id": {
+        "type": "string",
+        "generate": {
+          "type": "uuid",
+          "format": "v4"
+        }
+      },
+      "title": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 140
+      },
+      "assetName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "categoryId": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "urgent"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "in-progress",
+          "completed"
+        ]
+      },
+      "assignedTo": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    "required": [
+      "title",
+      "assetName",
+      "categoryId",
+      "priority",
+      "status"
+    ],
+    "relations": {
+      "category": {
+        "typeRef": "native-object:example-work-order-category/id",
+        "localField": "categoryId",
+        "displayField": "name"
+      }
+    }
+  }
+}

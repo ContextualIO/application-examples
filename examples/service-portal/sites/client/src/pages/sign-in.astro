@@ -1,0 +1,17 @@
+---
+import { config } from "@/config/index.ts";
+import Layout from "@/scaffold/Layout.astro";
+
+const authConfig = Astro.locals.authConfig;
+const errorState = Astro.locals.siteUser === null;
+---
+<Layout title="Sign in — Service Portal">
+  <h1>Sign in</h1>
+  <cds-sign-in
+    public-token={authConfig?.publicToken}
+    organization-slug={authConfig?.organizationSlug}
+    session-minutes={config.sessions.sessionMinutes}
+    auth-methods={config.stytchConfig.authMethods.join(",")}
+    error-state={errorState || undefined}
+  ></cds-sign-in>
+</Layout>

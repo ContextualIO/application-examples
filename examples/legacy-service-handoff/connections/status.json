@@ -1,0 +1,16 @@
+{
+  "apiId": "example-handoff-status-api",
+  "name": "Example public status API",
+  "type": "public",
+  "endpoint": "https://status.example.invalid",
+  "headers": [
+    {
+      "key": "Authorization",
+      "value": "Bearer ${var.statusApiToken}"
+    },
+    {
+      "key": "Accept",
+      "value": "application/json"
+    }
+  ]
+}

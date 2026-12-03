@@ -94,10 +94,30 @@ jobs:
           CTX_EXPECT_TENANT: ${{ vars.CTX_EXPECT_TENANT }}
           CTX_EXPECT_SILO: ${{ vars.CTX_EXPECT_SILO }}
           CTX_STATE_ROOT: ${{ vars.CTX_STATE_ROOT }}
+          WORKER_ADAPTER_IMAGE: ${{ vars.WORKER_ADAPTER_IMAGE }}
           RATES_ORIGIN: ${{ vars.RATES_ORIGIN }}
+          DEV_SITE_ID: ${{ inputs.example == 'managed-site' && inputs.stage == 'dev' && vars.SITE_ID || '' }}
+          QA_SITE_ID: ${{ inputs.example == 'managed-site' && inputs.stage == 'qa' && vars.SITE_ID || '' }}
+          DEV_WORK_ORDERS_SITE_ID: ${{ inputs.example == 'work-orders' && inputs.stage == 'dev' && vars.WORK_ORDERS_SITE_ID || '' }}
+          QA_WORK_ORDERS_SITE_ID: ${{ inputs.example == 'work-orders' && inputs.stage == 'qa' && vars.WORK_ORDERS_SITE_ID || '' }}
+          DEV_SERVICE_PORTAL_ADMIN_SITE_ID: ${{ inputs.example == 'service-portal' && inputs.stage == 'dev' && vars.SERVICE_PORTAL_ADMIN_SITE_ID || '' }}
+          QA_SERVICE_PORTAL_ADMIN_SITE_ID: ${{ inputs.example == 'service-portal' && inputs.stage == 'qa' && vars.SERVICE_PORTAL_ADMIN_SITE_ID || '' }}
+          DEV_SERVICE_PORTAL_CLIENT_SITE_ID: ${{ inputs.example == 'service-portal' && inputs.stage == 'dev' && vars.SERVICE_PORTAL_CLIENT_SITE_ID || '' }}
+          QA_SERVICE_PORTAL_CLIENT_SITE_ID: ${{ inputs.example == 'service-portal' && inputs.stage == 'qa' && vars.SERVICE_PORTAL_CLIENT_SITE_ID || '' }}
           DOCKER_CONFIG: ${{ runner.temp }}/contextual-docker-${{ github.run_id }}-${{ github.run_attempt }}
           CONTEXTUAL_TOKEN: ${{ secrets.CONTEXTUAL_TOKEN }}
-          DEMO_ACCESS_KEY: ${{ inputs.example == 'environment' && secrets.DEMO_ACCESS_KEY || '' }}
+          DEV_CATALOG_API_KEY: ${{ inputs.example == 'catalog-workers' && inputs.stage == 'dev' && secrets.CATALOG_API_KEY || '' }}
+          QA_CATALOG_API_KEY: ${{ inputs.example == 'catalog-workers' && inputs.stage == 'qa' && secrets.CATALOG_API_KEY || '' }}
+          DEV_QUOTE_API_KEY: ${{ inputs.example == 'shipping-quote' && inputs.stage == 'dev' && secrets.QUOTE_API_KEY || '' }}
+          QA_QUOTE_API_KEY: ${{ inputs.example == 'shipping-quote' && inputs.stage == 'qa' && secrets.QUOTE_API_KEY || '' }}
+          DEV_STATUS_API_TOKEN: ${{ inputs.example == 'legacy-service-handoff' && inputs.stage == 'dev' && secrets.STATUS_API_TOKEN || '' }}
+          QA_STATUS_API_TOKEN: ${{ inputs.example == 'legacy-service-handoff' && inputs.stage == 'qa' && secrets.STATUS_API_TOKEN || '' }}
+          DEV_WORK_ORDERS_API_KEY: ${{ inputs.example == 'work-orders' && inputs.stage == 'dev' && secrets.WORK_ORDERS_API_KEY || '' }}
+          QA_WORK_ORDERS_API_KEY: ${{ inputs.example == 'work-orders' && inputs.stage == 'qa' && secrets.WORK_ORDERS_API_KEY || '' }}
+          DEV_SERVICE_PORTAL_ADMIN_API_KEY: ${{ inputs.example == 'service-portal' && inputs.stage == 'dev' && secrets.SERVICE_PORTAL_ADMIN_API_KEY || '' }}
+          QA_SERVICE_PORTAL_ADMIN_API_KEY: ${{ inputs.example == 'service-portal' && inputs.stage == 'qa' && secrets.SERVICE_PORTAL_ADMIN_API_KEY || '' }}
+          DEV_SERVICE_PORTAL_CLIENT_API_KEY: ${{ inputs.example == 'service-portal' && inputs.stage == 'dev' && secrets.SERVICE_PORTAL_CLIENT_API_KEY || '' }}
+          QA_SERVICE_PORTAL_CLIENT_API_KEY: ${{ inputs.example == 'service-portal' && inputs.stage == 'qa' && secrets.SERVICE_PORTAL_CLIENT_API_KEY || '' }}
         run: |
           umask 077
           : "${CTX_CONFIG_ID:?Set CTX_CONFIG_ID}" "${CTX_EXPECT_TENANT:?Set CTX_EXPECT_TENANT}"
@@ -124,14 +144,32 @@ jobs:
             }
           '
 
-          args=(--config-id "$CTX_CONFIG_ID" --stage "$CTX_STAGE" --compose-reader subset)
+          args=(--config-id "$CTX_CONFIG_ID" --stage "$CTX_STAGE")
           if [[ "$EXAMPLE" == shipping-quote && -n "${RATES_ORIGIN:-}" ]]; then
             args+=(--var "RATES_ORIGIN=$RATES_ORIGIN")
           fi
-          workers="$(ctxl app print "${args[@]}" | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).workers.length')"
-          if (( workers > 0 )); then ctxl workers configure-docker; fi
+          if [[ "$EXAMPLE" == managed-http ]]; then
+            ctxl workers configure-docker
+            adapter="${WORKER_ADAPTER_IMAGE:-images.contextual.io/worker/base/worker-adapter-node:0.11.0}"
+            pnpm install --frozen-lockfile
+            pnpm build
+            docker run --rm --platform linux/amd64 -u "$(id -u):$(id -g)" \
+              --mount "type=bind,source=$PWD,target=/work" -w /work "$adapter" \
+              package worker.json dist build
+          fi
 
-          state="$CTX_STATE_ROOT/$GITHUB_REPOSITORY_ID/$EXAMPLE/$CTX_STAGE/$CTX_EXPECT_SILO/$CTX_EXPECT_TENANT"
+          plan="$(ctxl app print "${args[@]}")"
+          workers="$(node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).workers.length' <<< "$plan")"
+          if (( workers > 0 )) && [[ "$EXAMPLE" != managed-http ]]; then
+            ctxl workers configure-docker
+          fi
+
+          # A renamed example keeps the state key its earlier deploys recorded.
+          case "$EXAMPLE" in
+            legacy-service-handoff) state_key=service-handoff ;;
+            *) state_key="$EXAMPLE" ;;
+          esac
+          state="$CTX_STATE_ROOT/$GITHUB_REPOSITORY_ID/$state_key/$CTX_STAGE/$CTX_EXPECT_SILO/$CTX_EXPECT_TENANT"
           install -d -m 700 -- "$state"
           ln -sT -- "$state" .contextual
           trap 'unlink .contextual' EXIT

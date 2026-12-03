@@ -1,0 +1,11 @@
+---
+import Layout from "@/scaffold/Layout.astro";
+
+const authConfig = Astro.locals.authConfig;
+---
+<Layout title="Sign out — Work Orders">
+  <cds-sign-out
+    public-token={authConfig?.publicToken}
+    organization-slug={authConfig?.organizationSlug}
+  ></cds-sign-out>
+</Layout>

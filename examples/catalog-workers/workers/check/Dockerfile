@@ -1,0 +1,5 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY src/ ./src/
+USER node
+CMD ["node", "src/index.ts"]

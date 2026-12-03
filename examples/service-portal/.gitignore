@@ -1,0 +1,7 @@
+.contextual/
+.env
+.env.*
+!.env.example
+node_modules/
+sites/*/.astro/
+sites/*/dist/

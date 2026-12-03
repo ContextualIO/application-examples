@@ -1,0 +1,22 @@
+{
+  "name": "example-managed-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "check": "tsc --noEmit",
+    "dev": "node --env-file-if-exists=.env src/index.ts"
+  },
+  "dependencies": {
+    "express": "5.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "5.9.3",
+    "@types/express": "5.0.6"
+  },
+  "packageManager": "pnpm@11.4.0"
+}

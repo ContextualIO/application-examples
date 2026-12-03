@@ -1,0 +1,85 @@
+manifestVersion: 0
+application:
+  id: example-service-portal
+  name: Service Portal
+
+variables:
+  adminSiteId:
+    type: string
+    description: Existing staff Site ID on the target tenant (or id#version to pin a Site revision)
+  clientSiteId:
+    type: string
+    description: Existing client Site ID on the target tenant (or id#version to pin a Site revision)
+  adminApiKey:
+    secret: true
+    description: Bearer token the admin Site Worker uses for the API Worker's staff routes
+  clientApiKey:
+    secret: true
+    description: Bearer token the client Site Worker uses for the API Worker's client routes
+
+stages:
+  dev:
+    variables:
+      adminSiteId:
+        fromEnv: DEV_SERVICE_PORTAL_ADMIN_SITE_ID
+      clientSiteId:
+        fromEnv: DEV_SERVICE_PORTAL_CLIENT_SITE_ID
+      adminApiKey:
+        fromEnv: DEV_SERVICE_PORTAL_ADMIN_API_KEY
+      clientApiKey:
+        fromEnv: DEV_SERVICE_PORTAL_CLIENT_API_KEY
+  qa:
+    variables:
+      adminSiteId:
+        fromEnv: QA_SERVICE_PORTAL_ADMIN_SITE_ID
+      clientSiteId:
+        fromEnv: QA_SERVICE_PORTAL_CLIENT_SITE_ID
+      adminApiKey:
+        fromEnv: QA_SERVICE_PORTAL_ADMIN_API_KEY
+      clientApiKey:
+        fromEnv: QA_SERVICE_PORTAL_CLIENT_API_KEY
+
+objectTypes:
+  requests:
+    definition: ./types/service-request.json
+
+workers:
+  api:
+    id: example-service-portal-api
+    compose: ./workers/api/compose.yaml
+    size: small
+    minReplicas: 1
+    maxReplicas: 1
+    environment:
+      SERVICE_REQUEST_TYPE: !ref objectTypes.requests.id
+    secrets:
+      ADMIN_API_KEY: adminApiKey
+      CLIENT_API_KEY: clientApiKey
+  admin:
+    id: example-service-portal-admin
+    template: managed-site-worker:0.2.2
+    build: ./sites/admin
+    size: small
+    minReplicas: 1
+    maxReplicas: 1
+    options:
+      SITE_ID: ${var.adminSiteId}
+    environment:
+      DEPLOY_STAGE: ${stage.name}
+      SERVICE_PORTAL_API_ORIGIN: !ref workers.api.origin
+    secrets:
+      SERVICE_PORTAL_API_KEY: adminApiKey
+  client:
+    id: example-service-portal-client
+    template: managed-site-worker:0.2.2
+    build: ./sites/client
+    size: small
+    minReplicas: 1
+    maxReplicas: 1
+    options:
+      SITE_ID: ${var.clientSiteId}
+    environment:
+      DEPLOY_STAGE: ${stage.name}
+      SERVICE_PORTAL_API_ORIGIN: !ref workers.api.origin
+    secrets:
+      SERVICE_PORTAL_API_KEY: clientApiKey

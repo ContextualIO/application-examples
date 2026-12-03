@@ -1,6 +1,0 @@
-{
-  "apiId": "example-handoff-status-api",
-  "name": "Example public status API",
-  "type": "public",
-  "endpoint": "https://status.example.invalid"
-}

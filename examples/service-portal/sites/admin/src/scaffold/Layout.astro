@@ -1,0 +1,39 @@
+---
+import { config } from "@/config/index.ts";
+import Head from "./Head.astro";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Service Desk" } = Astro.props;
+const authConfig = Astro.locals.authConfig;
+const siteUser = Astro.locals.siteUser;
+const stage = process.env.DEPLOY_STAGE?.trim() || "local";
+---
+<!DOCTYPE html>
+<html lang="en">
+  <Head title={title} />
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <div class="site-brand">
+          <a href="/">Service Desk</a>
+          <span class="stage-pill">{stage}</span>
+        </div>
+        {authConfig && siteUser && (
+          <cds-user
+            site-user={JSON.stringify(siteUser)}
+            public-token={authConfig.publicToken}
+            organization-slug={authConfig.organizationSlug}
+            session-minutes={config.sessions.sessionMinutes}
+            keep-alive={config.sessions.extendWithUse}
+          ></cds-user>
+        )}
+      </div>
+    </header>
+    <main class="site-main">
+      <slot />
+    </main>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+manifestVersion: 0
+application:
+  id: example-managed-site
+  name: Managed Site
+
+variables:
+  siteId:
+    type: string
+    description: Existing Site ID on the target tenant (or id#version to pin a Site revision)
+  siteTitle:
+    type: string
+
+stages:
+  dev:
+    variables:
+      siteId:
+        fromEnv: DEV_SITE_ID
+      siteTitle: Operations status
+  qa:
+    variables:
+      siteId:
+        fromEnv: QA_SITE_ID
+      siteTitle: Operations status
+
+workers:
+  site:
+    id: example-managed-site
+    template: managed-site-worker:0.2.2
+    build: .
+    size: small
+    minReplicas: 1
+    maxReplicas: 1
+    options:
+      SITE_ID: ${var.siteId}
+    environment:
+      SITE_TITLE: ${var.siteTitle}
+      DEPLOY_STAGE: ${stage.name}

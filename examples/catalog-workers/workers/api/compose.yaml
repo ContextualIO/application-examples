@@ -4,8 +4,12 @@ x-contextual:
 services:
   api:
     build: .
+    environment:
+      PORT: "8080"
+      DEPLOY_STAGE: "${DEPLOY_STAGE:-local}"
+      EQUIPMENT_TYPE: "${EQUIPMENT_TYPE:-example-equipment}"
+      EQUIPMENT_CLASS_TYPE: "${EQUIPMENT_CLASS_TYPE:-example-equipment-class}"
     x-contextual:
       public: 8080
-      http_healthcheck:
-        path: /health
-        port: 8080
+      features:
+        - native-object-api

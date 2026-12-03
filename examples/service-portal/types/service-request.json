@@ -1,0 +1,75 @@
+{
+  "id": "example-service-request",
+  "name": "Service request",
+  "description": "Requests clients submit on the client Site and staff triage on the admin Site.",
+  "type": "custom",
+  "objectType": "internal",
+  "display": "default",
+  "defaultListStyle": "table",
+  "schema": {
+    "type": "object",
+    "primaryKey": "id",
+    "properties": {
+      "id": {
+        "type": "string",
+        "generate": {
+          "type": "uuid",
+          "format": "v4"
+        }
+      },
+      "requesterEmail": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 254
+      },
+      "requesterName": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "topic": {
+        "type": "string",
+        "enum": [
+          "access",
+          "billing",
+          "repair",
+          "other"
+        ]
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 120
+      },
+      "details": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "submitted",
+          "in-progress",
+          "resolved",
+          "declined",
+          "withdrawn"
+        ]
+      },
+      "response": {
+        "type": "string",
+        "maxLength": 1000
+      },
+      "handledBy": {
+        "type": "string",
+        "maxLength": 254
+      }
+    },
+    "required": [
+      "requesterEmail",
+      "topic",
+      "subject",
+      "details",
+      "status"
+    ]
+  }
+}

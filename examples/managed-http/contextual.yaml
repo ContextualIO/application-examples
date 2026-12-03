@@ -1,0 +1,28 @@
+manifestVersion: 0
+application:
+  id: example-managed-greeting
+  name: Managed Greeting
+
+variables:
+  GREETING:
+    type: string
+
+stages:
+  dev:
+    variables:
+      GREETING: Hello from Dev
+  qa:
+    variables:
+      GREETING: Hello from QA
+
+workers:
+  greeting:
+    id: example-managed-greeting
+    template: managed-http-worker:0.11.0
+    build: ./build
+    size: small
+    minReplicas: 1
+    maxReplicas: 1
+    options:
+      CONFIG:
+        greeting: "${var.GREETING}"

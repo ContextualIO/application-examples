@@ -1,39 +1,22 @@
-# Rust hello
+# Rust Hello
 
-A Rust HTTP Worker with a health check and a synthetic greeting that changes by stage. Docker builds the Rust binary from `Cargo.toml` and `Cargo.lock`.
-
-## Run locally
-
-From this directory, build and run the container with Docker Compose:
+The Rust Worker serves a greeting and the deployment stage at `/hello`. From this directory, build and run it with the Dev settings in `.env.example`.
 
 ```sh
-docker compose run --build --rm -p 127.0.0.1:8080:8080 -e DEPLOY_STAGE=dev -e GREETING='Hello from development!' hello
+docker compose run --build --rm --env-from-file .env.example -p 127.0.0.1:8080:8080 hello
 ```
 
-In another terminal:
-
-```sh
-curl -fsS 'http://127.0.0.1:8080/healthz'
-curl -fsS 'http://127.0.0.1:8080/hello'
-```
-
-`/healthz` returns `{"ok":true}`. `/hello` returns `{"greeting":"Hello from development!","stage":"dev"}`. Pass `-e DEPLOY_STAGE=qa -e GREETING='Hello from QA!'` to match QA. Press Ctrl-C to stop the container.
+In another terminal, run `curl -fsS http://127.0.0.1:8080/hello`. Expect `{"greeting":"Hello from development!","stage":"dev"}`. The local container reads those values from `.env.example`, so `"stage":"dev"` shows the configuration, not a deployment target. Ctrl-C stops the Worker, and so does the `SIGTERM` the platform sends.
 
 ## Preview and deploy
 
-Use a CLI build with the Applications commands and an existing CLI config. Version 0.17.0 lacks these commands. Set `DEV_CONFIG_ID` to the name of your Dev config. Set `QA_CONFIG_ID` to your QA config.
+Use a `ctxl` that has the `app print` and `app deploy` commands, and run them from this directory, where `contextual.yaml` lives. `--stage` selects the manifest's Dev or QA values; `--config-id` selects the tenant and silo, so check both before you deploy. Set `DEV_CONFIG_ID` to your Dev config name.
 
 ```sh
-ctxl app print --stage dev --config-id "$DEV_CONFIG_ID" --compose-reader subset
-ctxl app print --stage qa --config-id "$QA_CONFIG_ID" --compose-reader subset
-ctxl app deploy --stage dev --config-id "$DEV_CONFIG_ID" --compose-reader subset --dry-run
+ctxl app print --stage dev --config-id "$DEV_CONFIG_ID"
+ctxl app deploy --stage dev --config-id "$DEV_CONFIG_ID" --dry-run
 ```
 
-For QA, pass `--stage qa` and the separate QA tenant config. Review the plan before removing `--dry-run`.
+For QA, use `--stage qa` and your QA config. The manifest supplies the greeting for each stage.
 
-## GitHub Actions
-
-In the examples repository, run **Deploy an example** with example `rust-hello` and stage
-`dev`. Verify the deployment using the checks above against the deployed Worker
-origin, then use the same example with stage `qa` and the full Dev-verified
-commit SHA. See the [deployment guide](../../.github/DEPLOY.md) for runner and target setup.
+In the [examples repository](https://github.com/ContextualIO/application-examples), the **Deploy an example** workflow takes `rust-hello` as the example name. See the [deployment guide](https://github.com/ContextualIO/application-examples/blob/main/.github/DEPLOY.md). If you copied this directory into its own repository, that workflow's `examples/<name>/` paths don't apply. Adapt it as described in [If you move an example into its own repository](https://github.com/ContextualIO/application-examples/blob/main/.github/DEPLOY.md#if-you-move-an-example-into-its-own-repository).

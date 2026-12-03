@@ -1,0 +1,15 @@
+name: service-portal-api
+
+x-contextual:
+  version: 1
+
+services:
+  api:
+    build: .
+    environment:
+      PORT: "8080"
+      SERVICE_REQUEST_TYPE: "${SERVICE_REQUEST_TYPE:-example-service-request}"
+    x-contextual:
+      public: 8080
+      features:
+        - native-object-api

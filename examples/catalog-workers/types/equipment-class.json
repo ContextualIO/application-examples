@@ -1,0 +1,32 @@
+{
+  "id": "example-equipment-class",
+  "name": "Equipment class",
+  "description": "Application-owned classifications for grouping equipment and defining a baseline inspection interval.",
+  "type": "custom",
+  "objectType": "internal",
+  "display": "default",
+  "defaultListStyle": "table",
+  "schema": {
+    "type": "object",
+    "primaryKey": "id",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "inspectionIntervalDays": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "inspectionIntervalDays"
+    ]
+  }
+}

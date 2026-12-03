@@ -1,0 +1,9 @@
+.contextual/
+.env
+.env.*
+!.env.example
+site/site-auth.local.json
+site/site-env.local.sh
+site/.astro/
+site/dist/
+node_modules/

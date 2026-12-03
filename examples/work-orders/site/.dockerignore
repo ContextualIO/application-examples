@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!astro.config.mjs
+!tsconfig.json
+!config.json
+!docker/
+!docker/**
+!src/
+!src/**

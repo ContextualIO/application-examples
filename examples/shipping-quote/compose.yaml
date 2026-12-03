@@ -9,13 +9,18 @@ services:
       context: ./services/quote-api
     environment:
       PORT: "8080"
+      QUOTE_API_KEY_FILE: /run/secrets/quote-api-key
+    secrets:
+      - source: quote_api_key
+        target: /run/secrets/quote-api-key
     x-contextual:
       public: 8080
-      http_healthcheck:
-        path: /healthz
-        port: 8080
   rates:
     build:
       context: ./services/rates
     environment:
       PORT: "8081"
+
+secrets:
+  quote_api_key:
+    environment: QUOTE_API_KEY
