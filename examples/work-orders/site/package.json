@@ -12,14 +12,14 @@
     "check": "astro check"
   },
   "dependencies": {
-    "@astrojs/node": "10.1.4",
+    "@astrojs/node": "11.1.12",
     "@astrojs/react": "5.0.7",
     "@contextual-io/cds-core": "0.1.4",
-    "astro": "6.4.8",
+    "astro": "7.4.7",
     "picomatch": "4.0.7",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "zod": "4.3.6"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.8",
