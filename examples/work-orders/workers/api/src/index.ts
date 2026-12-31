@@ -1,12 +1,15 @@
 import { createApp } from "./app.ts";
 import { readEnvironment } from "./env.ts";
-import { createWorkOrderStore } from "./store.ts";
+import { createFixtureWorkOrderStore, createWorkOrderStore } from "./store.ts";
 
-const config = readEnvironment(process.env);
-const store = createWorkOrderStore(config.connection, {
-  categoryType: config.categoryType,
-  workOrderType: config.workOrderType,
-});
+const fixtures = process.argv.includes("--fixture");
+const config = readEnvironment(process.env, fixtures);
+const store = config.fixtures
+  ? createFixtureWorkOrderStore()
+  : createWorkOrderStore(config.connection, {
+      categoryType: config.categoryType,
+      workOrderType: config.workOrderType,
+    });
 
 const server = createApp({
   apiKey: config.apiKey,

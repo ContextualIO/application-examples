@@ -69,25 +69,52 @@ docker compose -f workers/api/compose.yaml build
 docker build ./site
 ```
 
-To run both services locally against a local or nonproduction Native Object API endpoint, the endpoint's tenant needs both Object Types. Deploying to Dev once (below) creates them and seeds the baseline categories. Then copy the settings files:
+### Run locally with fixture data (no tenant required)
+
+To try the board and API without a tenant, copy both settings files and set the same disposable `WORK_ORDERS_API_KEY` in each (leave the tenant `CONTEXTUAL_*` and `NATIVE_OBJECT_*` fields blank):
 
 ```sh
 cp workers/api/.env.example workers/api/.env
 cp site/.env.example site/.env
 ```
 
-Fill in the local values in `workers/api/.env` (`WORK_ORDERS_API_KEY`, `CONTEXTUAL_ORG_ID`, `CONTEXTUAL_NATIVE_OBJECT_URL`, `NATIVE_OBJECT_BEARER_TOKEN`) and the matching `WORK_ORDERS_API_KEY` in `site/.env`, then start each project in its own terminal (both scripts load their own `.env` automatically):
+Start the API in fixture mode and the Astro site in separate terminals:
+
+```sh
+pnpm --dir workers/api dev:fixture
+pnpm --dir site dev
+```
+
+Fixture mode binds only to `127.0.0.1`, loads the baseline categories from `data/work-order-categories.jsonl`, and starts with two sample work orders in memory (state resets on restart). Open <http://127.0.0.1:4321/> to browse and filter the board. Because sign-in comes from the hosted Site gateway, browser mutations return HTTP `403`; you can exercise API reads, creates, status-transition checks, and optimistic-concurrency updates directly in a shell with the same disposable key from your `.env` files:
+
+```sh
+export WORK_ORDERS_API_KEY=your-disposable-key
+curl -fsS -H "Authorization: Bearer $WORK_ORDERS_API_KEY" http://127.0.0.1:8080/v1/categories
+curl -fsS -H "Authorization: Bearer $WORK_ORDERS_API_KEY" http://127.0.0.1:8080/v1/work-orders
+curl -fsS -X POST -H "Authorization: Bearer $WORK_ORDERS_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"title":"Tighten fan mount","assetName":"Exhaust fan 1","categoryId":"mechanical"}' \
+  http://127.0.0.1:8080/v1/work-orders
+curl -fsS -X PATCH -H "Authorization: Bearer $WORK_ORDERS_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"status":"in-progress","ifHashMatch":"fixture-wo-1-v1"}' \
+  http://127.0.0.1:8080/v1/work-orders/fixture-wo-1
+```
+
+Repeating that `PATCH` with the stale `"ifHashMatch":"fixture-wo-1-v1"` returns HTTP `409`.
+
+### Run locally against a nonproduction tenant
+
+To run both services locally against a local or nonproduction Native Object API endpoint, the endpoint's tenant needs both Object Types. Deploying to Dev once (below) creates them and seeds the baseline categories. Copy `workers/api/.env.example` and `site/.env.example` to `.env` (if not already done), fill in `CONTEXTUAL_ORG_ID`, `CONTEXTUAL_NATIVE_OBJECT_URL`, and `NATIVE_OBJECT_BEARER_TOKEN` in `workers/api/.env` alongside the matching `WORK_ORDERS_API_KEY` in both `.env` files, then start each project in its own terminal (both scripts load their own `.env` automatically):
 
 ```sh
 pnpm --dir workers/api dev
 pnpm --dir site dev
 ```
 
-Open <http://127.0.0.1:4321/>. Sign-in comes from the hosted Site gateway, so the local board is read-only: it lists the tenant's categories and work orders, and creating or updating one returns HTTP `403`. Use a Dev deployment with an Auth Profile to try writes.
+Open <http://127.0.0.1:4321/>. Sign-in comes from the hosted Site gateway, so the local board is read-only: it lists the tenant's categories and work orders, and creating or updating one returns HTTP `403`. Use a Dev deployment with an Auth Profile to try writes from the browser.
 
 ## Preview and deploy
 
-Use a `ctxl` that has the `app print` and `app deploy` commands, and run them from this directory, where `contextual.yaml` lives. `--stage` selects the manifest's Dev or QA values; `--config-id` selects the tenant and silo, so check both before you deploy. Set `DEV_CONFIG_ID` and `QA_CONFIG_ID` to your CLI config names:
+Use `@contextual-io/cli@0.18.0` or later, and run commands from this directory, where `contextual.yaml` lives. `--stage` selects the manifest's Dev or QA values; `--config-id` selects the tenant and silo, so check both before you deploy. Set `DEV_CONFIG_ID` and `QA_CONFIG_ID` to your CLI config names:
 
 ```sh
 export DEV_WORK_ORDERS_SITE_ID=your-dev-site-id
@@ -106,6 +133,17 @@ ctxl app deploy --stage qa --config-id "$QA_CONFIG_ID" --dry-run
 ```
 
 Confirm the printed plan orders Object Types and seed data before Workers, saves `workers.api` before `workers.site`, binds `workers.site.options.SITE_ID`, and never prints `apiKey`. Review the dry run before removing `--dry-run`.
+
+## Make a subsequent change
+
+After the initial Dev deploy, try adding a baseline category row (for example, `{"id":"plumbing","name":"Plumbing","defaultPriority":"medium"}`) to `data/work-order-categories.jsonl`, then preview and dry-run from the same checkout you deployed from:
+
+```sh
+ctxl app print --stage dev --config-id "$DEV_CONFIG_ID"
+ctxl app deploy --stage dev --config-id "$DEV_CONFIG_ID" --dry-run
+```
+
+Unlike local fixture mode (whose in-memory state resets on restart), deployed seed files are create-only: `ctxl app deploy` inserts only rows whose primary key is missing on the tenant and leaves existing categories and live work orders untouched. In `@contextual-io/cli@0.18.0`, `--dry-run` does not list seed rows — check `objectTypes[].data.records` in `ctxl app print` (going from `4` to `5`) before deploying. With `.contextual/state.json` from the earlier deploy, the dry run reports both Object Types as `unchanged` while `workers.api` and `workers.site` report `update` for their rebuilt image slots. Remove `--dry-run` to apply and confirm the data step reports `1 created, 4 already present and left unchanged`.
 
 ## GitHub Actions
 
