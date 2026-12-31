@@ -60,7 +60,7 @@ const listAllPages = async <Item>(
   return items;
 };
 
-const fixtureHash = (version: number) => `fixture-v${version}`;
+const fixtureHash = (id: string, version: number): string => `${id}-v${version}`;
 
 const defaultFixtureWorkOrders: readonly WorkOrder[] = [
   {
@@ -96,7 +96,7 @@ export const createFixtureWorkOrderStore = (): WorkOrderStore => {
 
   const snapshot = (entry: { record: WorkOrder; version: number }): WorkOrderRecord => ({
     ...entry.record,
-    hash: fixtureHash(entry.version),
+    hash: fixtureHash(entry.record.id, entry.version),
   });
 
   return {
@@ -132,7 +132,7 @@ export const createFixtureWorkOrderStore = (): WorkOrderStore => {
       if (!entry) {
         throw new ContextualError("not-found", `Work order "${id}" was not found.`);
       }
-      if (ifHashMatch && ifHashMatch !== fixtureHash(entry.version)) {
+      if (ifHashMatch && ifHashMatch !== fixtureHash(id, entry.version)) {
         throw new ContextualError("conflict", `Work order "${id}" changed before this update.`);
       }
       const nextRecord = WorkOrderSchema.parse({

@@ -95,11 +95,11 @@ curl -fsS -X POST -H "Authorization: Bearer $WORK_ORDERS_API_KEY" -H 'Content-Ty
   -d '{"title":"Tighten fan mount","assetName":"Exhaust fan 1","categoryId":"mechanical"}' \
   http://127.0.0.1:8080/v1/work-orders
 curl -fsS -X PATCH -H "Authorization: Bearer $WORK_ORDERS_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"status":"in-progress","ifHashMatch":"fixture-v1"}' \
+  -d '{"status":"in-progress","ifHashMatch":"fixture-wo-1-v1"}' \
   http://127.0.0.1:8080/v1/work-orders/fixture-wo-1
 ```
 
-Repeating that `PATCH` with the stale `"ifHashMatch":"fixture-v1"` returns HTTP `409`.
+Repeating that `PATCH` with the stale `"ifHashMatch":"fixture-wo-1-v1"` returns HTTP `409`.
 
 ### Run locally against a nonproduction tenant
 
