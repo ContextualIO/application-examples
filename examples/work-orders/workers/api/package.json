@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env src/index.ts",
     "check": "tsc --noEmit",
-    "dev": "node --env-file-if-exists=.env src/index.ts"
+    "dev": "node --env-file-if-exists=.env src/index.ts",
+    "dev:fixture": "node --env-file-if-exists=.env src/index.ts --fixture"
   },
   "dependencies": {
     "@contextual-io/sdk": "0.1.1",

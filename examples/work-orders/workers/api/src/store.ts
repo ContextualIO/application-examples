@@ -1,4 +1,7 @@
-import { Contextual, isContextualError, type RecordEdit } from "@contextual-io/sdk";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+import { Contextual, ContextualError, isContextualError, type RecordEdit } from "@contextual-io/sdk";
 import type { connectionFromWorkerEnv } from "@contextual-io/sdk/env";
 
 import {
@@ -6,6 +9,7 @@ import {
   WorkOrderSchema,
   type Category,
   type Priority,
+  type WorkOrder,
   type WorkOrderRecord,
   type WorkOrderStatus,
 } from "./rules.ts";
@@ -54,6 +58,94 @@ const listAllPages = async <Item>(
     if (pageToken) seenTokens.add(pageToken);
   } while (pageToken);
   return items;
+};
+
+const fixtureHash = (version: number) => `fixture-v${version}`;
+
+const defaultFixtureWorkOrders: readonly WorkOrder[] = [
+  {
+    id: "fixture-wo-1",
+    title: "Replace worn drive belt",
+    assetName: "Air handler 2",
+    categoryId: "hvac",
+    priority: "medium",
+    status: "open",
+    notes: "Belt slip noticed during routine walkthrough.",
+  },
+  {
+    id: "fixture-wo-2",
+    title: "Inspect breaker panel overheating",
+    assetName: "Main switchboard B",
+    categoryId: "electrical",
+    priority: "high",
+    status: "in-progress",
+    assignedTo: "Field crew A",
+  },
+];
+
+export const createFixtureWorkOrderStore = (): WorkOrderStore => {
+  const categories = readFileSync(new URL("../../../data/work-order-categories.jsonl", import.meta.url), "utf8")
+    .trim()
+    .split("\n")
+    .filter((line) => line.trim().length > 0)
+    .map((line) => CategorySchema.parse(JSON.parse(line)));
+
+  const records = new Map<string, { record: WorkOrder; version: number }>(
+    defaultFixtureWorkOrders.map((record) => [record.id, { record: { ...record }, version: 1 }]),
+  );
+
+  const snapshot = (entry: { record: WorkOrder; version: number }): WorkOrderRecord => ({
+    ...entry.record,
+    hash: fixtureHash(entry.version),
+  });
+
+  return {
+    listCategories: async () => categories.map((category) => ({ ...category })),
+
+    getCategory: async (id) => {
+      const found = categories.find((category) => category.id === id);
+      return found ? { ...found } : undefined;
+    },
+
+    listWorkOrders: async (status) => {
+      const items = [...records.values()].map(snapshot);
+      return status ? items.filter((item) => item.status === status) : items;
+    },
+
+    getWorkOrder: async (id) => {
+      const entry = records.get(id);
+      if (!entry) {
+        throw new ContextualError("not-found", `Work order "${id}" was not found.`);
+      }
+      return snapshot(entry);
+    },
+
+    createWorkOrder: async (input) => {
+      const record = WorkOrderSchema.parse({ id: randomUUID(), ...input });
+      const entry = { record, version: 1 };
+      records.set(record.id, entry);
+      return snapshot(entry);
+    },
+
+    patchWorkOrder: async (id, changes, ifHashMatch) => {
+      const entry = records.get(id);
+      if (!entry) {
+        throw new ContextualError("not-found", `Work order "${id}" was not found.`);
+      }
+      if (ifHashMatch && ifHashMatch !== fixtureHash(entry.version)) {
+        throw new ContextualError("conflict", `Work order "${id}" changed before this update.`);
+      }
+      const nextRecord = WorkOrderSchema.parse({
+        ...entry.record,
+        ...(changes.status !== undefined && { status: changes.status }),
+        ...(changes.assignedTo !== undefined && { assignedTo: changes.assignedTo }),
+        ...(changes.notes !== undefined && { notes: changes.notes }),
+      });
+      const nextEntry = { record: nextRecord, version: entry.version + 1 };
+      records.set(id, nextEntry);
+      return snapshot(nextEntry);
+    },
+  };
 };
 
 export const createWorkOrderStore = (
